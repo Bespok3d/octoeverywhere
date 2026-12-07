@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 */files/wheels/
 */files/app/
+node_modules/
