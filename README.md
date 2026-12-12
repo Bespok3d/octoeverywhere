@@ -79,3 +79,8 @@ the individual authors named above.
 
 This licence covers Bespok3d's own code. It does not cover the separate works listed under
 Composition, which keep their own licences.
+
+## Questions and help
+
+Talk about Bespok3d on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE).
+Botspok3d is there: it knows all the docs, answers questions, helps sort issues and reports bugs.
