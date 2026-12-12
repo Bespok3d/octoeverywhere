@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+- OctoEverywhere no longer runs as root, the user with full control of the printer. It now runs as
+  the same user as Klipper, with only the rights Klipper has. Your link to your OctoEverywhere
+  account stays as it is.
+- Needs the latest Bespok3d on the printer. If this update is refused, update Bespok3d on the
+  printer first, then try again.
+
 ## 0.1.2
 
 - Fixes the missing **Captured output** tab the README sends you to for the one-time OctoEverywhere

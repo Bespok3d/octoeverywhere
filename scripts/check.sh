@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # This plugin's own gate: it must pass from this repo's root, with no sibling repo cloned
-# (the shared tooling comes from npm). This repo ships config, assets and shell only, so its gate is the shared detectors.
+# (the shared tooling comes from npm). This repo ships config, assets and shell, so its gate is the shared detectors
+# plus the manifest test of the state folder.
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,5 +29,6 @@ manifest_origin_check "$REPO_ROOT"
 workflow_pinning_check "$REPO_ROOT"
 em_dash_check "$REPO_ROOT"
 shellcheck_repo "$REPO_ROOT"
+run_check "state folder" node "$REPO_ROOT/octoeverywhere/tests/state-folder.test.mjs"
 
 gate_summary || exit 1
