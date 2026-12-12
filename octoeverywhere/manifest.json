@@ -75,15 +75,16 @@
         "command": "$BESPOK3D_PLUGINS/octoeverywhere/files/bin/octoeverywhere-run.sh",
         "args": [
           "$PLUGIN_VENV",
-          "$BESPOK3D_PLUGINS/octoeverywhere"
+          "$BESPOK3D_PLUGINS/octoeverywhere",
+          "$BESPOK3D/var/lib/octoeverywhere"
         ],
         "runas": "klipper",
         "autostart": true,
         "ports": []
       }
     ],
-    "dirs": [
-      "$BESPOK3D_PLUGINS/octoeverywhere/var/octoeverywhere"
+    "data": [
+      "octoeverywhere"
     ],
     "restart": []
   },

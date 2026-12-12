@@ -1,6 +1,5 @@
-// The companion runs as the Klipper user, who cannot create folders at the plugin's top level:
-// that folder stays root's so nobody but root can change the boot script under it. The install
-// must make the launcher's state folder up front, and the daemon then hands it to that user.
+// The companion keeps the OctoEverywhere account secrets in its state folder. That folder is a
+// data folder, so an uninstall keeps the account link, and only the service's own user may read it.
 import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 
@@ -9,14 +8,23 @@ const manifest = JSON.parse(readFileSync(new URL("manifest.json", pluginRoot), "
 const launcher = readFileSync(new URL("files/bin/octoeverywhere-run.sh", pluginRoot), "utf8");
 const service = manifest.install.service.find((declared) => declared.name === "octoeverywhere");
 
-const LAUNCHER_STATE_LINE = 'STATE="$PLUGIN/var/octoeverywhere"';
-const pluginFolderArg = service.args[1];
+const DATA_FOLDER_NAME = "octoeverywhere";
+const [, pluginFolderArg, stateFolderArg] = service.args;
 
 assert.equal(service.runas, "klipper", "the service runs as the Klipper user");
 assert.equal(pluginFolderArg, "$BESPOK3D_PLUGINS/octoeverywhere", "the launcher gets the plugin folder");
-assert.ok(launcher.includes(LAUNCHER_STATE_LINE), "the launcher keeps its state in var/octoeverywhere");
+assert.deepEqual(manifest.install.data, [DATA_FOLDER_NAME], "the state lives in a data folder");
+assert.equal(manifest.install.dirs, undefined, "no folder is declared with the old dirs key");
+assert.equal(
+  stateFolderArg,
+  `$BESPOK3D/var/lib/${manifest.install.data[0]}`,
+  "the launcher gets the data folder",
+);
+assert.ok(launcher.includes('STATE="$3"'), "the launcher keeps its state in the data folder");
+assert.ok(launcher.includes("umask 077"), "new state files are readable only by their owner");
+assert.ok(launcher.includes('chmod -R go-rwx "$STATE"'), "the state folder is closed to other users");
 assert.ok(
-  manifest.install.dirs.includes(`${pluginFolderArg}/var/octoeverywhere`),
-  "the install creates the launcher's state folder",
+  launcher.includes('OLD_STATE="$PLUGIN/var/octoeverywhere"'),
+  "state from 0.1.2 and older is moved over",
 );
 console.log("state folder: ok");

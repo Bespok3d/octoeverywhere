@@ -8,8 +8,8 @@
 # taking the plugin venv and plugin directory as arguments and building the companion configuration
 # from them.
 #
-# Launch the OctoEverywhere Moonraker companion. $1 = the plugin's venv, $2 = the plugin dir (both
-# expanded by the daemon). The companion is a SOURCE package: it runs from its repo root (here
+# Launch the OctoEverywhere Moonraker companion. $1 = the plugin's venv, $2 = the plugin dir, $3 = the
+# plugin's data folder, which keeps the account link across an uninstall (all expanded by the daemon). The companion is a SOURCE package: it runs from its repo root (here
 # files/app) with that root on PYTHONPATH, exactly as upstream's embedded launcher does
 # (py_installer/Service.py sets WorkingDirectory + PYTHONPATH = RepoRootFolder; start-stop-daemon
 # cannot set env vars, so it goes inline in a launch script like this one). It takes its config as a
@@ -19,7 +19,8 @@ set -e
 VENV="$1"
 PLUGIN="$2"
 APP="$PLUGIN/files/app"
-STATE="$PLUGIN/var/octoeverywhere"
+STATE="$3"
+OLD_STATE="$PLUGIN/var/octoeverywhere"
 CFGDIR="$STATE/config"
 LOGDIR="$STATE/logs"
 
@@ -33,6 +34,18 @@ if [ ! -f "$APP/moonraker_octoeverywhere/__init__.py" ]; then
   echo "octoeverywhere: $PLUGIN/files contains: $(ls -A "$PLUGIN/files" 2>/dev/null || echo '<nothing>')" >&2
   exit 1
 fi
+
+# Up to 0.1.2 the state lived in the plugin folder, which an uninstall deletes. Each part moves on
+# its own, so a start cut off half way finishes the move on the next start.
+for old_entry in "$OLD_STATE"/*; do
+  [ -e "$old_entry" ] || continue
+  [ -e "$STATE/$(basename "$old_entry")" ] || mv "$old_entry" "$STATE"/
+done
+
+# The state holds the account secrets: only the service's own user may read it. The moved files
+# keep their old world-readable modes, so the whole folder is closed, not only new files.
+umask 077
+chmod -R go-rwx "$STATE"
 
 mkdir -p "$CFGDIR" "$LOGDIR" "$STATE/store"
 

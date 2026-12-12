@@ -67,8 +67,9 @@ templates and places the files, wires the symlinks, and restarts the named servi
    gate helpers (`@bespok3d/tooling`, pinned in `package.json`); run `npm ci` once first
    (CONTRIBUTING.md has the whole setup).
    This repo ships config, patches, assets, and shell, so the gate runs the shared workspace detectors:
-   workflow-pinning, the em-dash guard, and shellcheck, plus a manifest test that the install creates
-   the state folder the launcher uses (the service runs as the Klipper user, who cannot create it).
+   workflow-pinning, the em-dash guard, and shellcheck, plus a manifest test that the launcher's
+   state lives in a data folder only the service's user can read (it holds the account secrets and
+   survives an uninstall).
 5. **On a gate failure, fix the cause.** Never hand-wave a real smell away. If a detector is genuinely
    wrong about a line, the fix is a per-instance justified allow at the smell
    (`# gate-allow <metric>: <reason>`, with a reason that survives "why is THIS one ok?"), never a

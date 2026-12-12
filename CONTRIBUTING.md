@@ -75,7 +75,7 @@ bash scripts/check.sh
 ```
 
 It runs the shared workspace detectors (the em-dash guard, workflow pinning, shellcheck), a manifest
-test that the install creates the launcher's state folder, plus whatever language layer the plugin ships (ruff, mypy and pytest for a plugin that carries Python). On a failure,
+test that the launcher's state lives in a data folder only the service's user can read, plus whatever language layer the plugin ships (ruff, mypy and pytest for a plugin that carries Python). On a failure,
 fix the cause. If a detector is genuinely wrong about one line, justify that one line at the smell
 (`# gate-allow <metric>: <reason>`); never mute a check to make a number go down.
 

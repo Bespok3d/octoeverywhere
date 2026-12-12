@@ -5,6 +5,10 @@
 - OctoEverywhere no longer runs as root, the user with full control of the printer. It now runs as
   the same user as Klipper, with only the rights Klipper has. Your link to your OctoEverywhere
   account stays as it is.
+- Your OctoEverywhere account link is now kept when you uninstall the plugin, so a reinstall stays
+  connected. It moves out of the plugin folder on first start.
+- The account secrets can now be read only by OctoEverywhere itself, not by every user on the
+  printer.
 - Needs the latest Bespok3d on the printer. If this update is refused, update Bespok3d on the
   printer first, then try again.
 
